@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.5.0 - Story pictures
+
+- Up to three Pixabay drawings per story (beginning, middle, end), with artist credits
+- Skips photos and pictures Pixabay marks as AI-made; downloads are saved and reused
+- Pictures fill the box and share one filter
+- Added SQLite story pool code, switched off by default
+
+Known limits:
+- Picture matches vary and need review before students use them
+- The story pool has not been run and needs login and teacher pages
+- Read-aloud has no recorded real-voice test
+
 ## 0.4.0 - Read aloud
 
 - The mic now checks reading with Groq Whisper and moves on when every word is recognized
