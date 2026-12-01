@@ -20,6 +20,10 @@ function ai_config(): array
         'model' => 'openai/gpt-oss-120b',
         'stt_url'   => 'https://api.groq.com/openai/v1/audio/transcriptions',
         'stt_model' => 'whisper-large-v3',
+        // Shared story pool (db.php). Off until it is finished and tested.
+        'db'          => false,
+        'db_path'     => dirname(__DIR__) . '/learn-o-pet-data/app.sqlite', // outside the site folder
+        'db_approval' => true, // students only get stories a teacher approved
     ];
 }
 

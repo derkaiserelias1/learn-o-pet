@@ -1,6 +1,7 @@
 <?php
 // Placeholder for recording results. Keeps the last result in the session and
 // appends one line per attempt to data/results.jsonl. Swap for a database later.
+require __DIR__ . '/db.php';
 session_start();
 header('Content-Type: application/json');
 
@@ -47,6 +48,10 @@ $record = [
     'results' => $clean,
 ];
 $_SESSION['last_result'] = $record;
+
+if (pool_active() && isset($story['pool_id'])) {
+    pool_finish((int)$_SESSION['student_id'], (int)$story['pool_id'], $record);
+}
 
 $dir = __DIR__ . '/data';
 if (!is_dir($dir)) {

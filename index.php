@@ -1,7 +1,7 @@
 <?php
-// Learn-o-Pet · Stage 4 reading screen (no voice recognition yet)
+// Learn-o-Pet · Stage 4 reading screen
 
-require __DIR__ . '/ai.php';
+require __DIR__ . '/db.php';
 session_start();
 $_SESSION['reader'] = true; // lets this visitor use transcribe.php
 
@@ -13,7 +13,7 @@ if (isset($_GET['new']) || isset($_GET['builtin'])) {
 }
 
 $story = current_story();
-$making = ai_enabled() && !isset($_SESSION['story']); // React then calls generate.php
+$making = (ai_enabled() || pool_active()) && !isset($_SESSION['story']); // React then calls generate.php
 
 $e = fn($s) => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
 
