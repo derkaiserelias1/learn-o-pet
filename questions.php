@@ -1,5 +1,6 @@
 <?php
-$story = require __DIR__ . '/story.php';
+require __DIR__ . '/ai.php';
+$story = current_story();
 $e = fn($s) => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
 
 $questions = [];
@@ -36,6 +37,7 @@ foreach ($story['questions'] as $i => $q) {
     window.QUIZ = <?= json_encode([
         'title'     => $story['title'],
         'passage'   => implode(' ', $story['sentences']),
+        'aiEnabled' => ai_enabled(),
         'questions' => $questions,
     ], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>;
   </script>

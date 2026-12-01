@@ -26,7 +26,14 @@ foreach ($data['results'] as $r) {
     ];
 }
 
-$record = ['time' => date('c'), 'stage' => 4, 'results' => $clean];
+$story = $_SESSION['story'] ?? require __DIR__ . '/story.php';
+$record = [
+    'time'    => date('c'),
+    'stage'   => $story['stage'],
+    'title'   => $story['title'],
+    'source'  => $story['source'] ?? 'built-in',
+    'results' => $clean,
+];
 $_SESSION['last_result'] = $record;
 
 $dir = __DIR__ . '/data';

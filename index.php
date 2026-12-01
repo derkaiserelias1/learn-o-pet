@@ -1,7 +1,18 @@
 <?php
 // Learn-o-Pet · Stage 4 reading screen (no voice recognition yet)
 
-$story = require __DIR__ . '/story.php';
+require __DIR__ . '/ai.php';
+session_start();
+
+if (isset($_GET['new']) || isset($_GET['builtin'])) {
+    unset($_SESSION['story']);
+    if (isset($_GET['builtin'])) $_SESSION['story'] = require __DIR__ . '/story.php';
+    header('Location: index.php');
+    exit;
+}
+
+$story = current_story();
+$making = ai_enabled() && !isset($_SESSION['story']); // React then calls generate.php
 
 $e = fn($s) => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
 
@@ -31,7 +42,7 @@ if (isset($_GET['exit'])): ?>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Stage <?= (int)$story['stage'] ?> · <?= $e($story['title']) ?> · Learn-o-Pet</title>
+  <title><?= $making ? 'Making your story · ' : '' ?>Stage <?= (int)$story['stage'] ?> · <?= $e($story['title']) ?> · Learn-o-Pet</title>
   <link rel="stylesheet" href="style.css?v=<?= filemtime(__DIR__ . '/style.css') ?>">
 </head>
 <body>
@@ -40,6 +51,7 @@ if (isset($_GET['exit'])): ?>
 
   <script>
     // Data from PHP to React
+    window.MAKING = <?= json_encode($making) ?>;
     window.STORY = <?= json_encode([
         'stage'     => $story['stage'],
         'title'     => $story['title'],

@@ -57,7 +57,7 @@ function summary(results) {
     'You also shared your own thinking on the last question.';
 }
 
-export default function Quiz({ title, passage, questions }) {
+export default function Quiz({ title, passage, questions, aiEnabled }) {
   const [qi, setQi] = useState(0);
   const [s, setS] = useState(FRESH);
   const [results, setResults] = useState([]);
@@ -133,7 +133,10 @@ export default function Quiz({ title, passage, questions }) {
           <section className="card done">
             <h2>Questions finished</h2>
             <p>{summary(results)}</p>
-            <a className="btn btn--primary" href="index.php">Read the story again</a>
+            <div className="done__actions">
+              <a className="btn" href="index.php">Read the story again</a>
+              {aiEnabled && <a className="btn btn--primary" href="index.php?new=1">New story</a>}
+            </div>
           </section>
         ) : (
           <section className="quiz">
