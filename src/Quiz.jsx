@@ -57,6 +57,11 @@ function summary(results) {
     'You also shared your own thinking on the last question.';
 }
 
+// How the reading went, left by the reading page
+function loadReading() {
+  try { return JSON.parse(sessionStorage.getItem('reading')) ?? []; } catch { return []; }
+}
+
 export default function Quiz({ title, passage, questions, aiEnabled }) {
   const [qi, setQi] = useState(0);
   const [s, setS] = useState(FRESH);
@@ -81,7 +86,7 @@ export default function Quiz({ title, passage, questions, aiEnabled }) {
     fetch('save.php', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ results }),
+      body: JSON.stringify({ results, reading: loadReading() }),
     }).catch(() => {});
   }
 

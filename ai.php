@@ -18,6 +18,8 @@ function ai_config(): array
         'key'   => '',
         'url'   => 'https://api.groq.com/openai/v1/chat/completions',
         'model' => 'openai/gpt-oss-120b',
+        'stt_url'   => 'https://api.groq.com/openai/v1/audio/transcriptions',
+        'stt_model' => 'whisper-large-v3',
     ];
 }
 
@@ -39,8 +41,8 @@ function ai_prompt(): string
         'a trip to the market', 'a new friend', 'a bird', 'a birthday', 'the beach', 'helping a neighbor'];
     $topic = $topics[array_rand($topics)];
     return <<<PROMPT
-Write an original reading lesson for a child who is learning to read English. Topic: $topic.
-Story: exactly 8 short sentences, at most 11 simple words each, with a clear beginning, problem and kind ending.
+Write an original reading lesson for an 8-year-old Grade 3 student in the Philippines who is learning to read English. Topic: $topic.
+Story: exactly 8 short sentences, at most 11 simple words each, no digits or hyphens, common easy-to-say names, with a clear beginning, problem and kind ending.
 It must be safe for young children: no violence, fear, brands, religion, politics or romance.
 
 Reply with only a JSON object in this shape:

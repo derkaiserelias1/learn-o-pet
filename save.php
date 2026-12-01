@@ -26,12 +26,24 @@ foreach ($data['results'] as $r) {
     ];
 }
 
+$reading = [];
+foreach (array_slice(is_array($data['reading'] ?? null) ? $data['reading'] : [], 0, 20) as $r) {
+    if (!is_array($r)) continue;
+    $missed = array_filter(is_array($r['missed'] ?? null) ? $r['missed'] : [], 'is_string');
+    $reading[] = [
+        'sentence'      => (int)($r['sentence'] ?? 0),
+        'tries'         => (int)($r['tries'] ?? 0), // 0 = skipped without reading aloud
+        'notRecognized' => array_map(fn($w) => mb_substr($w, 0, 30), array_slice(array_values($missed), 0, 20)),
+    ];
+}
+
 $story = $_SESSION['story'] ?? require __DIR__ . '/story.php';
 $record = [
     'time'    => date('c'),
     'stage'   => $story['stage'],
     'title'   => $story['title'],
     'source'  => $story['source'] ?? 'built-in',
+    'reading' => $reading,
     'results' => $clean,
 ];
 $_SESSION['last_result'] = $record;

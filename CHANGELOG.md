@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0 - Read aloud
+
+- The mic now checks reading with Groq Whisper and moves on when every word is recognized
+- Accepts common Filipino English sounds; offers the next sentence after 3 tries
+- Saved results include tries and words not recognized; audio is never stored by the site
+- AI stories are aimed at Grade 3 students in the Philippines
+
 ## 0.3.0 - AI stories
 
 - Stories, questions, answers and hints can be written by AI (Groq)

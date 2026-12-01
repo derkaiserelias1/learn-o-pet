@@ -3,6 +3,7 @@
 
 require __DIR__ . '/ai.php';
 session_start();
+$_SESSION['reader'] = true; // lets this visitor use transcribe.php
 
 if (isset($_GET['new']) || isset($_GET['builtin'])) {
     unset($_SESSION['story']);
@@ -58,6 +59,7 @@ if (isset($_GET['exit'])): ?>
         'image'     => $story['image'],
         'sentences' => $story['sentences'],
         'nextUrl'   => 'questions.php',
+        'speech'    => ai_enabled(),
     ], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>;
   </script>
   <script type="module" src="dist/app.js?v=<?= filemtime(__DIR__ . '/dist/app.js') ?>"></script>

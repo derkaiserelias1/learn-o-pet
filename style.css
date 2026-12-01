@@ -355,3 +355,9 @@ body {
 .build { margin: 24px 0 0; text-align: center; font-size: .75rem; color: var(--muted); }
 
 .done__actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+
+/* Read-aloud words */
+.word { border-bottom: 3px solid transparent; }
+.word--heard { color: var(--green); }
+.word--missed { border-bottom-color: var(--wrong); }
+.mic:disabled { opacity: .5; cursor: not-allowed; }
