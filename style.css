@@ -361,3 +361,26 @@ body {
 .word--heard { color: var(--green); }
 .word--missed { border-bottom-color: var(--wrong); }
 .mic:disabled { opacity: .5; cursor: not-allowed; }
+
+/* Story pictures */
+/* Every picture fills the box and gets the same soft, warm storybook look */
+.picture--filled { position: relative; background: var(--panel); }
+.picture--filled img {
+  position: absolute;
+  inset: 0;
+  object-fit: cover;
+  filter: grayscale(.45) sepia(.3) contrast(.85) brightness(1.12);
+}
+.picture--filled::before,
+.picture--filled::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+/* Shared colors: cream lights, green shadows */
+.picture--filled::before {
+  background: linear-gradient(160deg, rgba(253, 241, 220, .4), rgba(44, 138, 112, .28));
+}
+/* Shared texture: paper grain */
+.picture--filled::after {
+  opacity: .3;
+  mix-blend-mode: multiply;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+.credit { margin: 4px 0 0; font-size: .75rem; color: var(--muted); }

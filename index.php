@@ -7,7 +7,7 @@ $_SESSION['reader'] = true; // lets this visitor use transcribe.php
 
 if (isset($_GET['new']) || isset($_GET['builtin'])) {
     unset($_SESSION['story']);
-    if (isset($_GET['builtin'])) $_SESSION['story'] = require __DIR__ . '/story.php';
+    if (isset($_GET['builtin'])) $_SESSION['story'] = with_image(require __DIR__ . '/story.php');
     header('Location: index.php');
     exit;
 }
@@ -57,6 +57,7 @@ if (isset($_GET['exit'])): ?>
         'stage'     => $story['stage'],
         'title'     => $story['title'],
         'image'     => $story['image'],
+        'pictures'  => $story['pictures'] ?? [],
         'sentences' => $story['sentences'],
         'nextUrl'   => 'questions.php',
         'speech'    => ai_enabled(),

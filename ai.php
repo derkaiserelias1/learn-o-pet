@@ -2,6 +2,8 @@
 // AI story generator: asks the model for JSON, checks it, and converts it to
 // the same structure as story.php. No learner data is ever sent.
 
+require_once __DIR__ . '/images.php';
+
 const AI_QUESTION_PLAN = [
     ['literal', 'Right There'],
     ['literal', 'Think and Search'],
@@ -20,6 +22,8 @@ function ai_config(): array
         'model' => 'openai/gpt-oss-120b',
         'stt_url'   => 'https://api.groq.com/openai/v1/audio/transcriptions',
         'stt_model' => 'whisper-large-v3',
+        'pixabay_key' => '', // story pictures (images.php)
+        'pixabay_url' => 'https://pixabay.com/api/',
         // Shared story pool (db.php). Off until it is finished and tested.
         'db'          => false,
         'db_path'     => dirname(__DIR__) . '/learn-o-pet-data/app.sqlite', // outside the site folder
@@ -50,7 +54,12 @@ Story: exactly 8 short sentences, at most 11 simple words each, no digits or hyp
 It must be safe for young children: no violence, fear, brands, religion, politics or romance.
 
 Reply with only a JSON object in this shape:
-{"title": "...", "sentences": ["8 strings"], "questions": [5 objects]}
+{"title": "...", "sentences": ["8 strings"], "image_search": [["specific", "broader", "word"], ["specific", "broader", "word"], ["specific", "broader", "word"]], "questions": [5 objects]}
+
+image_search: 3 lists, for drawings of the beginning (sentences 1-3), middle (4-6) and end (7-8) of the story.
+Each list has 3 short English searches for one common thing, animal or place in that part, from 2 words down to 1.
+The 3 lists must be about different things. Use clear words: "food market" or "fruit stall", never just "market"; "park bench", never just "park".
+No names, people, colors or anything that answers a question. Example list: ["kite flying", "toy kite", "kite"]
 
 Questions 1 to 4 are multiple choice:
 {"text": "...", "options": [{"text": "...", "correct": true}, {"text": "...", "correct": false}, {"text": "...", "correct": false}, {"text": "...", "correct": false}], "hints": ["hint 1", "more helpful hint 2"], "explain": "why the correct answer is right"}
@@ -85,6 +94,16 @@ function parse_story(string $json): array
 {
     $d = json_decode($json, true);
     if (!is_array($d)) throw new RuntimeException('Not valid JSON');
+
+    // Optional: a story without usable searches just has no picture
+    $searches = [];
+    foreach (array_slice(is_array($d['image_search'] ?? null) ? $d['image_search'] : [], 0, 3) as $list) {
+        $scene = [];
+        foreach (array_slice(is_array($list) ? $list : [], 0, 3) as $q) {
+            if (is_string($q) && preg_match('/^[a-z][a-z ]{1,39}$/i', trim($q))) $scene[] = strtolower(trim($q));
+        }
+        $searches[] = $scene;
+    }
 
     $sentences = [];
     foreach (ai_list($d['sentences'] ?? null, 8, 'sentences') as $s) {
@@ -135,6 +154,7 @@ function parse_story(string $json): array
         'stage'     => 4,
         'title'     => ai_text($d['title'] ?? null, 60),
         'image'     => null,
+        'image_search' => $searches,
         'sentences' => $sentences,
         'questions' => $questions,
         'source'    => 'ai',
@@ -175,7 +195,7 @@ function generate_story(): ?array
 {
     for ($try = 1; $try <= 2; $try++) {
         try {
-            return parse_story(ai_request());
+            return with_image(parse_story(ai_request()));
         } catch (RuntimeException $e) {
             error_log("AI story attempt $try: " . $e->getMessage());
             if (in_array($e->getCode(), [401, 403, 429], true)) break; // retrying will not help

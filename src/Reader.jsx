@@ -18,7 +18,14 @@ function saveReading(list) {
   try { sessionStorage.setItem('reading', JSON.stringify(list)); } catch { /* best effort */ }
 }
 
-export default function Reader({ stage, title, image, sentences, nextUrl, speech }) {
+// Sentences 1-3, 4-6 and 7-8 get their own picture. A scene without one uses
+// the nearest earlier picture, or else the first one found.
+function pictureFor(pictures, index) {
+  const scene = Math.min(Math.floor(index / 3), 2);
+  return pictures.slice(0, scene + 1).findLast(Boolean) ?? pictures.find(Boolean) ?? null;
+}
+
+export default function Reader({ stage, title, image, pictures, sentences, nextUrl, speech }) {
   const [index, setIndex] = useState(0);
   const [speaking, setSpeaking] = useState(false);
   const [s, setS] = useState(FRESH);
@@ -30,6 +37,7 @@ export default function Reader({ stage, title, image, sentences, nextUrl, speech
 
   const total = sentences.length;
   const last = index === total - 1;
+  const picture = pictureFor(pictures, index) ?? (image ? { src: image, alt: '' } : null);
   const words = sentences[index].split(/\s+/);
   const isDone = (i) => s.found.includes(i) || normalize(words[i]) === '';
   const complete = words.every((_, i) => isDone(i));
@@ -183,8 +191,15 @@ export default function Reader({ stage, title, image, sentences, nextUrl, speech
         <p className="count" aria-live="polite">Sentence {index + 1} of {total}</p>
 
         <section className="reader">
-          <div className="picture" aria-label="Story picture">
-            {image ? <img src={image} alt="" /> : <span>Story picture</span>}
+          <div>
+            {picture ? (
+              <div className="picture picture--filled">
+                <img key={picture.src} src={picture.src} alt={picture.alt} />
+              </div>
+            ) : (
+              <div className="picture" aria-label="Story picture"><span>Story picture</span></div>
+            )}
+            {picture?.credit && <p className="credit">{picture.credit}</p>}
           </div>
 
           <div className="text">

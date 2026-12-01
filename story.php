@@ -14,6 +14,8 @@ return [
     'stage' => 4,
     'title' => 'The Lost Kite',
     'image' => null, // e.g. 'img/kite.jpg'; null shows the placeholder box
+    // Pictures for the beginning, middle and end (see images.php)
+    'image_search' => [['kite flying', 'kite'], ['tree landscape', 'tree hill'], ['park bench', 'playground']],
     'sentences' => [
         'Ana had a new red kite.',
         'Ana ran to the park with her kite.',

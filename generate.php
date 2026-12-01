@@ -18,10 +18,12 @@ if (isset($_SESSION['story'])) {
 }
 session_write_close(); // do not block other pages while the AI works
 
-set_time_limit(90);
+set_time_limit(150);
 $story = $student === null ? generate_story() : pool_story($student);
 
-session_start();
 // On failure keep the built-in story, so the page never loops or stays empty
-$_SESSION['story'] = $story ?? require __DIR__ . '/story.php';
+$final = $story ?? with_image(require __DIR__ . '/story.php');
+
+session_start();
+$_SESSION['story'] = $final;
 echo json_encode(['ok' => $story !== null]);
