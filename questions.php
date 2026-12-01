@@ -18,7 +18,6 @@ foreach ($story['questions'] as $i => $q) {
         'thanks'      => $q['thanks'] ?? '',
     ];
 }
-$total = count($questions);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -29,53 +28,17 @@ $total = count($questions);
   <link rel="stylesheet" href="style.css?v=<?= filemtime(__DIR__ . '/style.css') ?>">
 </head>
 <body>
-  <main class="app" id="app">
-
-    <header class="qhead">
-      <span class="brand">Learn-o-Pet</span>
-      <h1 class="stage-title" id="qCount" aria-live="polite">Question 1 of <?= $total ?></h1>
-      <span class="tag" id="qTag"></span>
-      <div class="progress" role="progressbar" aria-label="Question progress"
-           aria-valuemin="0" aria-valuemax="<?= $total ?>" aria-valuenow="1" id="progress">
-        <div class="progress__fill" id="progressFill" style="width: <?= round(100 / $total, 1) ?>%"></div>
-      </div>
-    </header>
-
-    <section class="quiz" id="quiz">
-      <h2 class="question" id="qText"></h2>
-
-      <div class="options" id="options"></div>
-
-      <p class="hintbox" id="hintBox" role="status" hidden></p>
-
-      <div class="actions">
-        <button class="btn btn--wide" id="rereadBtn" type="button">Read the story again</button>
-        <button class="btn btn--primary btn--wide" id="mainBtn" type="button" disabled>Check answer</button>
-      </div>
-    </section>
-
-    <section class="card done" id="results" hidden>
-      <h2>Questions finished</h2>
-      <p id="resultText"></p>
-      <a class="btn btn--primary" href="index.php">Read the story again</a>
-    </section>
-  </main>
-
-  <p class="build" id="build">page v5</p>
-
-  <dialog class="dialog dialog--story" id="storyDialog">
-    <h2><?= $e($story['title']) ?></h2>
-    <p class="passage"><?= $e(implode(' ', $story['sentences'])) ?></p>
-    <div class="dialog__actions">
-      <button class="btn btn--primary" id="closeStory" type="button">Back to the question</button>
-    </div>
-  </dialog>
+  <div id="root"></div>
+  <noscript>Please turn on JavaScript to use Learn-o-Pet.</noscript>
 
   <script>
+    // Data from PHP to React
     window.QUIZ = <?= json_encode([
+        'title'     => $story['title'],
+        'passage'   => implode(' ', $story['sentences']),
         'questions' => $questions,
     ], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>;
   </script>
-  <script src="questions.js?v=<?= filemtime(__DIR__ . '/questions.js') ?>"></script>
+  <script type="module" src="dist/app.js?v=<?= filemtime(__DIR__ . '/dist/app.js') ?>"></script>
 </body>
 </html>
